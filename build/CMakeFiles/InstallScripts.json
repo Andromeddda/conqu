@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/andrew/study/concurrency/concurrency-snippets/build/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

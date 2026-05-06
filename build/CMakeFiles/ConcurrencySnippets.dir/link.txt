@@ -1,0 +1,2 @@
+/usr/bin/ar qc libConcurrencySnippets.a CMakeFiles/ConcurrencySnippets.dir/Mutex.cpp.o
+/usr/bin/ranlib libConcurrencySnippets.a

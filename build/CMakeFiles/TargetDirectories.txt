@@ -1,0 +1,3 @@
+/home/andrew/study/concurrency/concurrency-snippets/build/CMakeFiles/ConcurrencySnippets.dir
+/home/andrew/study/concurrency/concurrency-snippets/build/CMakeFiles/edit_cache.dir
+/home/andrew/study/concurrency/concurrency-snippets/build/CMakeFiles/rebuild_cache.dir
