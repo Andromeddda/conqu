@@ -1,10 +1,14 @@
 #include "Spinlock.h"
+#include "UserspaceTime.h"
 
 void Spinlock::Lock()
 {
     while (locked_.exchange(true))
     {
         /* Backoff */
+
+        /* Do not load the processor */
+        Pause();
     }
 }
 

@@ -3,7 +3,7 @@
 #include <iostream>
 
 /*
-    Compares two types taking volatile/const qualifications into account
+    Compares two types taking volatile/const qualifiers and references into account
 */
 
 template <typename T, typename U>
@@ -87,7 +87,6 @@ struct RemoveReference<T&&> : RemoveReference<T>
 {
 };
 
-
 /*
     treats T as if it is passed by copy
 */
@@ -128,5 +127,3 @@ struct Decay<T(Args..., ...)>
 
 template <typename T>
 using DecayType = typename Decay<T>::type;
-
-
