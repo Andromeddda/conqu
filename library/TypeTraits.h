@@ -18,6 +18,9 @@ struct IsSame<T, T>
     const bool value = true;  
 };
 
+template <typename T, typename U>
+constexpr const bool is_same_v = IsSame<T, U>{}.value;
+
 /*
     Remove const and volatile from type and its dereference if it's a pointer 
 */
@@ -127,3 +130,23 @@ struct Decay<T(Args..., ...)>
 
 template <typename T>
 using DecayType = typename Decay<T>::type;
+
+
+/*
+    typedef if true
+*/
+
+template <bool B, typename T = void>
+struct EnableIf;
+
+template <typename T>
+struct EnableIf<false, T>;
+
+template <typename T>
+struct EnableIf<true, T>
+{
+    typedef T type;
+};
+
+template <bool B, typename T = void>
+using EnableIfType = typename EnableIf<B, T>::type;

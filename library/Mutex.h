@@ -44,9 +44,6 @@ private:
     Mtx& mutex_;
 };
 
-
-
-
 template <typename Mtx>
 inline LockGuard<Mtx>::LockGuard(Mtx &mutex)
     : mutex_(mutex)
@@ -71,8 +68,8 @@ public:
     ~UniqueLock();
 
     // Not copyable
-    UniqueLock(const LockGuard& other) = delete;
-    UniqueLock& operator= (const LockGuard& other) = delete;
+    UniqueLock(const UniqueLock& other) = delete;
+    UniqueLock& operator= (const UniqueLock& other) = delete;
 
     void Lock();
     void Unlock();
@@ -81,6 +78,7 @@ public:
     void unlock();
 private:
     Mtx& mutex_;
+    bool locked = false;
 };
 
 
@@ -89,24 +87,31 @@ inline UniqueLock<Mtx>::UniqueLock(Mtx &mutex)
     : mutex_(mutex)
 {
     mutex_.lock();
+    locked = true;
 }
 
 template <typename Mtx>
-inline UniqueLock<Mtx>::~UniqueLock()
+UniqueLock<Mtx>::~UniqueLock()
 {
-    mutex_.unlock();
+    if (locked)
+    {
+        mutex_.unlock();
+        locked = false;
+    }       
 }
 
 template <typename Mtx>
-inline void UniqueLock<Mtx>::Lock()
+void UniqueLock<Mtx>::Lock()
 {
     mutex_.lock();
+    locked = true;
 }
 
 template <typename Mtx>
-inline void UniqueLock<Mtx>::Unlock()
+void UniqueLock<Mtx>::Unlock()
 {
     mutex_.unlock();
+    locked = false;
 }
 
 template <typename Mtx>

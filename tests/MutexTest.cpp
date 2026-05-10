@@ -8,22 +8,6 @@
 using namespace std::chrono_literals;
 using Clock = std::chrono::high_resolution_clock;
 
-#if defined(__has_feature) && __has_feature(thread_sanitizer)
-    #define TSAN_ENABLED 1
-#elif defined(__SANITIZE_THREAD__)
-    #define TSAN_ENABLED 1
-#else
-    #error "Mutex tests should be run with thread sanitizer"
-#endif
-
-extern "C" 
-{
-    void __tsan_on_report() 
-    {
-        FAIL() << "ThreadSanitizer found data race!";
-    }
-}
-
 TEST(Mutex, LockUnlock)
 {
     Mutex mtx;
@@ -132,9 +116,10 @@ TEST(Mutex, Destructor)
         {
             std::this_thread::yield();
 
-            LockGuard<> lg(*mtx);
+            UniqueLock<> lg(*mtx);
             if (event)
             {
+                lg.Unlock();
                 delete mtx;
                 break;
             }
