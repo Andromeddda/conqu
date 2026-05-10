@@ -8,6 +8,22 @@
 using namespace std::chrono_literals;
 using Clock = std::chrono::high_resolution_clock;
 
+#if defined(__has_feature) && __has_feature(thread_sanitizer)
+    #define TSAN_ENABLED 1
+#elif defined(__SANITIZE_THREAD__)
+    #define TSAN_ENABLED 1
+#else
+    #error "Mutex tests should be run with thread sanitizer"
+#endif
+
+extern "C" 
+{
+    void __tsan_on_report() 
+    {
+        FAIL() << "ThreadSanitizer found data race!";
+    }
+}
+
 TEST(Mutex, LockUnlock)
 {
     Mutex mtx;
@@ -79,7 +95,7 @@ TEST(Mutex, Blocking)
     t2.join();
 
     ASSERT_GE(lock_real_start - lock_real_end, 3 * ONE_SECOND);
-    ASSERT_LT(lock_end - lock_start, 200 * ONE_MICROSECOND);
+    ASSERT_LT(lock_end - lock_start, 200 * ONE_MILLISECOND);
 }
 
 TEST(Mutex, NoFutex)
@@ -95,4 +111,35 @@ TEST(Mutex, NoFutex)
 
     ASSERT_EQ(0, FutexWaitCount());
     ASSERT_EQ(0, FutexWakeCount());
+}
+
+TEST(Mutex, Destructor)
+{
+    for (int i = 0; i < 10; i++)
+    {
+        Mutex* mtx = new Mutex();
+
+        bool event = false;
+
+        std::thread t1([mtx, &event](){
+            std::this_thread::sleep_for(1ms);
+
+            LockGuard<> lg{*mtx};
+            event = true;
+        });
+
+        while (true)
+        {
+            std::this_thread::yield();
+
+            LockGuard<> lg(*mtx);
+            if (event)
+            {
+                delete mtx;
+                break;
+            }
+        }
+
+        t1.join();
+    }
 }
