@@ -31,6 +31,8 @@ __attribute__((always_inline)) inline void Pause()
 
 static inline size_t RDTSC();
 
+size_t GetRealTimeNanoseconds();
+
 size_t GetProcessTimeNanoseconds();
 
 size_t GetThreadTimeNanoseconds();

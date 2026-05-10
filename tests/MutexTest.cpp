@@ -3,6 +3,7 @@
 #include <chrono>
 #include "UserspaceTime.h"
 #include "Mutex.h"
+#include "Futex.h"
 
 using namespace std::chrono_literals;
 using Clock = std::chrono::high_resolution_clock;
@@ -38,9 +39,10 @@ TEST(Mutex, MutualExclusion)
     });
 
     t1.join();
-    t2.join();
 
     auto end = Clock::now();
+
+    t2.join();
 
     std::chrono::nanoseconds dur = end - start;
     std::chrono::nanoseconds expected = end - start;
@@ -52,13 +54,16 @@ TEST(Mutex, Blocking)
 {
     Mutex mtx;
 
+    size_t lock_real_start, lock_real_end;
     size_t lock_start, lock_end;
 
     std::thread t1([&](){
         std::this_thread::sleep_for(1s);
 
         lock_start = GetProcessTimeNanoseconds();
+        lock_real_start = GetRealTimeNanoseconds();
         mtx.Lock();
+        lock_real_end = GetRealTimeNanoseconds();
         lock_end = GetProcessTimeNanoseconds();
 
         mtx.Unlock();
@@ -73,5 +78,21 @@ TEST(Mutex, Blocking)
     t1.join();
     t2.join();
 
-    ASSERT_LT(lock_end- lock_start, 200 * ONE_MICROSECOND);
+    ASSERT_GE(lock_real_start - lock_real_end, 3 * ONE_SECOND);
+    ASSERT_LT(lock_end - lock_start, 200 * ONE_MICROSECOND);
+}
+
+TEST(Mutex, NoFutex)
+{
+    Mutex mtx;
+    ResetFutexCount();
+
+    mtx.Lock();
+    mtx.Unlock();
+
+    mtx.Lock();
+    mtx.Unlock();
+
+    ASSERT_EQ(0, FutexWaitCount());
+    ASSERT_EQ(0, FutexWakeCount());
 }
