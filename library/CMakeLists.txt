@@ -7,6 +7,3 @@ CollectSources("${CONQU_SOURCE_PATH}" CONQU_SOURCES)
 
 add_library(${CONQU_TARGET} STATIC ${CONQU_SOURCES})
 target_include_directories(${CONQU_TARGET} PUBLIC ${CONQU_INCLUDE_PATH})
-
-
-
