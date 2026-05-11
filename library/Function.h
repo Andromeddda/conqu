@@ -52,5 +52,5 @@ inline R Function<R(Args...)>::operator()(Args... args) const
     if (storage_)
         return call_ptr_(storage_.get(), std::forward<Args>(args)...);
     
-    return {};
+    return R();
 }

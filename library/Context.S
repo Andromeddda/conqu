@@ -13,6 +13,7 @@
 
 .global SetupContext
 .global SwitchContext
+.global SetupContextWithABIWrapper
 
 
 #define stack %rdi
@@ -40,6 +41,37 @@ SetupContext:
     retq 
 #undef stack
 #undef func
+
+
+#define stack           %rdi
+#define abi_wrapper     %rsi
+#define fiber           %rdx
+SetupContextWithABIWrapper:
+    movq    %rsp, %r11
+    movq    stack, %rsp
+
+    subq    $64, %rsp
+
+    andq    $-16, %rsp
+    addq    $8,   %rsp
+
+    movq    fiber, 8(%rsp)
+
+    pushq   abi_wrapper
+    pushq   $0
+    pushq   $0
+    pushq   $0
+    pushq   $0
+    pushq   $0
+    pushq   $0
+
+    movq    %rsp, %rax
+    movq    %r11, %rsp
+
+    retq 
+#undef stack
+#undef abi_wrapper
+#undef fiber
 
 #define from %rdi
 #define to   %rsi
